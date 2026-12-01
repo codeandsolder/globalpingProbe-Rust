@@ -573,7 +573,7 @@ mod tests {
     async fn accept(listener: TcpListener, interval: u64, timeout: u64) -> Result<ServerSocket> {
         let (tcp, _) = listener.accept().await?;
         let mut socket = accept_async(tcp).await?;
-        server_send(&mut socket, &format!("0{}", json!({"sid":"engine","upgrades":[],"pingInterval":interval,"pingTimeout":timeout,"maxPayload":1000000}))).await?;
+        server_send(&mut socket, &format!("0{}", json!({"sid":"engine","upgrades":[],"pingInterval":interval,"pingTimeout":timeout,"maxPayload":1_000_000}))).await?;
         assert_eq!(server_text(&mut socket).await?, "40/probes,");
         Ok(socket)
     }

@@ -1837,9 +1837,10 @@ mod tests {
         sequence: u64,
         build_id: &str,
     ) {
-        let path = std::env::var_os(env_name)
-            .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| panic!("{env_name} must point to the corresponding WASIp2 fixture"));
+        let path = std::env::var_os(env_name).map_or_else(
+            || panic!("{env_name} must point to the corresponding WASIp2 fixture"),
+            std::path::PathBuf::from,
+        );
         let (manifest, component) = signed_health_test_component(&path, sequence, build_id);
         controller
             .activate_candidate(manifest, component)
@@ -1908,6 +1909,13 @@ mod tests {
     #[tokio::test]
     #[ignore = "requires live network tools/access plus a prebuilt WASIp2 behavior component"]
     async fn live_behavior_health_records_all_six_divergences_without_rollback() {
+        struct ForcedDivergenceGuard;
+        impl Drop for ForcedDivergenceGuard {
+            fn drop(&mut self) {
+                FORCE_BEHAVIOR_DIVERGENCE.store(false, Ordering::SeqCst);
+            }
+        }
+
         let root = tempfile::tempdir().unwrap_or_else(|error| panic!("tempdir failed: {error}"));
         let controller =
             load_health_test_controller(root.path(), Some(one_fault_health_policy())).await;
@@ -1926,12 +1934,6 @@ mod tests {
         )
         .await;
 
-        struct ForcedDivergenceGuard;
-        impl Drop for ForcedDivergenceGuard {
-            fn drop(&mut self) {
-                FORCE_BEHAVIOR_DIVERGENCE.store(false, Ordering::SeqCst);
-            }
-        }
         FORCED_BEHAVIOR_MATCHES.store(0, Ordering::SeqCst);
         BEHAVIOR_DIAGNOSTIC_COMPLETIONS.store(0, Ordering::SeqCst);
         FORCE_BEHAVIOR_DIVERGENCE.store(true, Ordering::SeqCst);

@@ -58,7 +58,7 @@ pub struct ResolvedBehaviorOracle {
 
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct OracleWorkProfile {
+pub struct OracleWorkProfile {
     pub(crate) phase_ns: u64,
     pub(crate) enrichment_ns: u64,
     pub(crate) shape_ns: u64,
@@ -1676,7 +1676,7 @@ mod tests {
         let (mut host, token) = progress_test_host(progress_sink);
         wit_host::Host::emit_progress(
             &mut host,
-            token.clone(),
+            token,
             r#"{"rawOutput":"guest"}"#.to_string(),
             wit_host::ProgressMode::Diff,
         )

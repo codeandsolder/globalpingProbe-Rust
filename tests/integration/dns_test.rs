@@ -44,7 +44,10 @@ fn classic_connection_refused_fails_gracefully() {
     let raw = ";; Connection to 8.8.8.8#212(8.8.8.8) for abc.com failed: connection refused.";
     let r = parse_classic(raw);
     assert_eq!(r.status, DnsStatus::Failed);
-    assert!(r.answers.is_empty());
+    assert_eq!(
+        r.answers,
+        [] as [globalping_probe::parsers::dns::DnsAnswer; 0]
+    );
     assert_eq!(r.resolver, None);
     assert_eq!(r.status_code_name, None);
     assert!(r.raw_output.contains("connection refused"));
@@ -102,7 +105,10 @@ fn classic_nxdomain_returns_code_3() {
     let r = parse_classic(raw);
     assert_eq!(r.status_code_name.as_deref(), Some("NXDOMAIN"));
     assert_eq!(r.status_code, Some(3));
-    assert!(r.answers.is_empty());
+    assert_eq!(
+        r.answers,
+        [] as [globalping_probe::parsers::dns::DnsAnswer; 0]
+    );
 }
 
 #[test]
@@ -161,15 +167,14 @@ mod live {
         let addrs: Vec<_> = r.answers.iter().map(|a| a.value.as_str()).collect();
         assert!(
             addrs.contains(&"1.1.1.1") || addrs.contains(&"1.0.0.1"),
-            "expected Cloudflare IP, got: {:?}",
-            addrs
+            "expected Cloudflare IP, got: {addrs:?}"
         );
         assert_eq!(r.resolver.as_deref(), Some("8.8.8.8"));
         assert!(r.timings.total < 5000);
 
         println!(
-            "A one.one.one.one via 8.8.8.8 → {:?} in {} ms",
-            addrs, r.timings.total
+            "A one.one.one.one via 8.8.8.8 → {addrs:?} in {} ms",
+            r.timings.total
         );
     }
 
@@ -181,7 +186,7 @@ mod live {
 
         assert_eq!(r.status, DnsStatus::Finished, "rawOutput: {}", r.raw_output);
         let addrs: Vec<_> = r.answers.iter().map(|a| a.value.as_str()).collect();
-        println!("AAAA one.one.one.one → {:?}", addrs);
+        println!("AAAA one.one.one.one → {addrs:?}");
         // Must have AAAA records (may be empty on IPv6-disabled network, so we accept either)
         for a in &r.answers {
             assert_eq!(a.record_type, "AAAA");
@@ -195,7 +200,10 @@ mod live {
             .expect("dig failed");
 
         assert_eq!(r.status, DnsStatus::Finished);
-        assert!(!r.answers.is_empty());
+        assert_ne!(
+            r.answers,
+            [] as [globalping_probe::parsers::dns::DnsAnswer; 0]
+        );
         let has_spf = r.answers.iter().any(|a| a.value.contains("v=spf1"));
         assert!(has_spf, "expected SPF TXT record for google.com");
         println!("TXT google.com: {} records", r.answers.len());
@@ -214,7 +222,10 @@ mod live {
         // dig returns exit 0 for NXDOMAIN, just with status NXDOMAIN in the header
         assert_eq!(r.status_code_name.as_deref(), Some("NXDOMAIN"));
         assert_eq!(r.status_code, Some(3));
-        assert!(r.answers.is_empty());
+        assert_eq!(
+            r.answers,
+            [] as [globalping_probe::parsers::dns::DnsAnswer; 0]
+        );
         println!("NXDOMAIN test passed, status={:?}", r.status_code_name);
     }
 
@@ -251,8 +262,7 @@ mod live {
         println!("Trace one.one.one.one: {} hops", r.hops.len());
         for (i, hop) in r.hops.iter().enumerate() {
             println!(
-                "  hop {}: resolver={:?} timing={}ms answers={}",
-                i,
+                "  hop {i}: resolver={:?} timing={}ms answers={}",
                 hop.resolver,
                 hop.timings.total,
                 hop.answers.len()

@@ -188,7 +188,7 @@ mod tests {
         for _ in 0..64 {
             let interval = randomized_interval(UPTIME_INTERVAL, UPTIME_MAX_DEVIATION);
             assert!(interval >= Duration::from_secs(300));
-            assert!(interval <= Duration::from_secs(86_700));
+            assert!(interval <= Duration::from_mins(1445));
         }
     }
 }

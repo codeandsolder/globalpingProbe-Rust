@@ -289,11 +289,11 @@ mod tests {
                 assert!((0.2..=0.5).contains(&budget.interval));
                 assert!((1.0..=5.0).contains(&budget.response_timeout));
                 assert!(budget.dns_headroom >= 1.0);
-                let total = f64::from(packets - 1) * budget.interval
-                    + budget.response_timeout
+                let total = f64::from(packets - 1)
+                    .mul_add(budget.interval, budget.response_timeout)
                     + budget.dns_headroom;
                 assert!(
-                    total <= timeout as f64 + 1e-9,
+                    total <= f64::from(timeout) + 1e-9,
                     "packets={packets} timeout={timeout} {budget:?}"
                 );
             }
@@ -431,10 +431,10 @@ mod tests {
                 assert!((0.5..=5.0).contains(&budget.grace));
                 assert!(budget.native_timeout >= 1);
                 assert!(budget.dns_headroom >= 1.0);
-                let total =
-                    f64::from(packets) * budget.interval + budget.grace + budget.dns_headroom;
+                let total = f64::mul_add(f64::from(packets), budget.interval, budget.grace)
+                    + budget.dns_headroom;
                 assert!(
-                    total <= timeout as f64 + 1e-9,
+                    total <= f64::from(timeout) + 1e-9,
                     "packets={packets} timeout={timeout} {budget:?}"
                 );
             }

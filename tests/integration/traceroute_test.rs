@@ -38,7 +38,10 @@ fn star_hop_produces_null_address_and_empty_timings() {
     let star = &r.hops[2];
     assert_eq!(star.resolved_address, None);
     assert_eq!(star.resolved_hostname, None);
-    assert!(star.timings.is_empty());
+    assert_eq!(
+        star.timings,
+        [] as [globalping_probe::parsers::traceroute::HopTiming; 0]
+    );
 }
 
 #[test]
@@ -145,9 +148,8 @@ mod live {
         );
 
         println!(
-            "ICMP trace 1.1.1.1: {} hops, {} RTT measurements",
-            r.hops.len(),
-            total_timings
+            "ICMP trace 1.1.1.1: {} hops, {total_timings} RTT measurements",
+            r.hops.len()
         );
         for (i, hop) in r.hops.iter().enumerate() {
             let rtts: Vec<String> = hop
@@ -177,7 +179,10 @@ mod live {
             "raw:\n{}",
             r.raw_output
         );
-        assert!(!r.hops.is_empty());
+        assert_ne!(
+            r.hops,
+            [] as [globalping_probe::parsers::traceroute::TracerouteHop; 0]
+        );
         println!("UDP trace 8.8.8.8: {} hops", r.hops.len());
     }
 
@@ -198,7 +203,7 @@ mod live {
             .expect("traceroute failed");
 
         // rawOutput must have _gateway for the first hop, not the real hostname.
-        if r.hops.len() > 0 && r.hops[0].resolved_address.is_some() {
+        if !r.hops.is_empty() && r.hops[0].resolved_address.is_some() {
             assert!(
                 r.raw_output
                     .lines()

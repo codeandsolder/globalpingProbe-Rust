@@ -48,7 +48,7 @@ async fn progress_channel_delivers_values_in_order() {
     let mut seq = 0u32;
     while let Some(update) = rx.recv().await {
         let v = update.resolve();
-        assert_eq!(v["seq"].as_u64().unwrap(), seq as u64);
+        assert_eq!(v["seq"].as_u64().unwrap(), u64::from(seq));
         seq += 1;
     }
     assert_eq!(seq, 5);
@@ -100,7 +100,7 @@ fn in_progress_flag_defaults_to_false() {
     let opts = json!({ "type": "ping", "target": "1.1.1.1" });
     let flag = opts
         .get("inProgressUpdates")
-        .and_then(|v| v.as_bool())
+        .and_then(serde_json::Value::as_bool)
         .unwrap_or(false);
     assert!(!flag);
 }
@@ -110,7 +110,7 @@ fn in_progress_flag_true_is_read() {
     let opts = json!({ "type": "traceroute", "target": "1.1.1.1", "inProgressUpdates": true });
     let flag = opts
         .get("inProgressUpdates")
-        .and_then(|v| v.as_bool())
+        .and_then(serde_json::Value::as_bool)
         .unwrap_or(false);
     assert!(flag);
 }
@@ -120,7 +120,7 @@ fn in_progress_flag_false_is_read() {
     let opts = json!({ "type": "ping", "target": "1.1.1.1", "inProgressUpdates": false });
     let flag = opts
         .get("inProgressUpdates")
-        .and_then(|v| v.as_bool())
+        .and_then(serde_json::Value::as_bool)
         .unwrap_or(false);
     assert!(!flag);
 }

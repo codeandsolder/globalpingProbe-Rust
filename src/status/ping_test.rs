@@ -170,7 +170,7 @@ PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
 3 packets transmitted, 0 received, 100% packet loss, time 2009ms
 ";
         let parsed = parse_ping(raw);
-        assert!(parsed.stats.loss != Some(0.0));
+        assert_ne!(parsed.stats.loss, Some(0.0));
     }
 
     #[test]
