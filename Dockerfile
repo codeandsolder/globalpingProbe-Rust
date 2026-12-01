@@ -9,7 +9,7 @@
 #   docker buildx build --load -t globalping-probe:dev .
 
 # ── Builder: rustup uses the repository's native toolchain manifest ─────────
-FROM rust:1.100.0-slim-bookworm AS builder
+FROM rust:1.100.1-slim-bookworm AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         pkg-config \
