@@ -1,5 +1,5 @@
 # Bootstrap rustup; the copied native manifest selects the test compiler.
-FROM rust:1.100.0-slim-bookworm
+FROM rust:1.100.1-slim-bookworm
 
 RUN apt-get update -y && apt-get install --no-install-recommends -y \
         iputils-ping dnsutils traceroute mtr-tiny curl \
