@@ -97,7 +97,7 @@ mod tests {
 
     #[test]
     fn empty_resolv_conf_returns_empty_list() {
-        assert!(parse_resolv_conf("").is_empty());
+        assert_eq!(parse_resolv_conf(""), [] as [String; 0]);
     }
 
     #[test]

@@ -216,8 +216,8 @@ mod live {
 
     #[tokio::test]
     async fn live_ping_measurement_ipv4_cloudflare() {
-        let r = run_measurement("1.1.1.1", 4, 3).await.expect("ping failed");
         use globalping_probe::command::ping::parse::PingStatus;
+        let r = run_measurement("1.1.1.1", 4, 3).await.expect("ping failed");
         assert_eq!(r.status, PingStatus::Finished);
         assert_eq!(r.stats.loss, Some(0.0), "expected zero loss to 1.1.1.1");
         assert!(r.stats.avg.is_some());

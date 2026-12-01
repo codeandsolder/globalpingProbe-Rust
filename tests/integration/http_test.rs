@@ -35,7 +35,7 @@ fn parse_status_text_http11() {
 #[test]
 fn parse_status_text_http2_empty() {
     // HTTP/2 often has no status text after code
-    assert_eq!(parse_status_text(HEADER_FILE_HTTP2), Some("".into()));
+    assert_eq!(parse_status_text(HEADER_FILE_HTTP2), Some(String::new()));
 }
 
 #[test]
@@ -50,7 +50,10 @@ fn dedup_sets_cookies_as_array() {
     let pairs = parse_header_file(HEADER_FILE_HTTP11);
     let map = dedup_headers(&pairs);
     // set-cookie (lowercase) should be an array
-    assert!(map.get("set-cookie").map(|v| v.is_array()).unwrap_or(false));
+    assert!(
+        map.get("set-cookie")
+            .is_some_and(serde_json::Value::is_array)
+    );
     let arr = map["set-cookie"].as_array().unwrap();
     assert_eq!(arr.len(), 2);
 }
@@ -238,7 +241,7 @@ mod live {
         println!(
             "HTTPS GET 1.1.1.1: status={:?} body_len={:?}",
             r.status_code,
-            r.raw_body.as_ref().map(|b| b.len())
+            r.raw_body.as_ref().map(String::len)
         );
         println!(
             "rawOutput:\n{}",

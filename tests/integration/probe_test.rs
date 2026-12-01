@@ -1,5 +1,5 @@
 /// Integration tests for the probe module (UUID, sysinfo, DNS servers, client wire types, reconnect, active jobs).
-/// Live tests are gated on #[cfg(target_os = "linux")].
+/// Live tests are gated on `#[cfg(target_os = "linux")]`.
 use globalping_probe::probe::{
     client::{ClientConfig, MeasurementRequest, VERSION, connection_url},
     dns_servers::parse_resolv_conf,

@@ -449,12 +449,7 @@ mod tests {
         for proto in &["ICMP", "TCP", "UDP"] {
             for ver in &[4u8, 6u8] {
                 let opts = make_opts(proto, *ver);
-                assert!(
-                    validate(&opts).is_ok(),
-                    "expected ok for {} v{}",
-                    proto,
-                    ver
-                );
+                assert!(validate(&opts).is_ok(), "expected ok for {proto} v{ver}");
             }
         }
     }
