@@ -667,7 +667,7 @@ mod tests {
     #[test]
     fn parse_status_text_ok() {
         assert_eq!(parse_status_text("HTTP/1.1 200 OK\r\n"), Some("OK".into()));
-        assert_eq!(parse_status_text("HTTP/2 200 \r\n"), Some("".into()));
+        assert_eq!(parse_status_text("HTTP/2 200 \r\n"), Some(String::new()));
         assert_eq!(
             parse_status_text("HTTP/1.1 404 Not Found"),
             Some("Not Found".into())

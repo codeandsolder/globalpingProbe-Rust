@@ -399,7 +399,7 @@ traceroute to 1.1.1.1 (1.1.1.1), 20 hops max, 60 byte packets
         let star = &result.hops[2];
         assert_eq!(star.resolved_address, None);
         assert_eq!(star.resolved_hostname, None);
-        assert!(star.timings.is_empty());
+        assert_eq!(star.timings, [] as [HopTiming; 0]);
     }
 
     #[test]
