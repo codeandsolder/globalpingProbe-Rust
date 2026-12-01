@@ -35,6 +35,6 @@ mod tests {
         let input = Cursor::new("");
         let mut collected = Vec::new();
         by_line(input, |l| collected.push(l)).await.unwrap();
-        assert!(collected.is_empty());
+        assert_eq!(collected, [] as [String; 0]);
     }
 }

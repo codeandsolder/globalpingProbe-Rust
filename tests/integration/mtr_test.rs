@@ -139,8 +139,7 @@ x 3 1";
         .count();
     assert_eq!(
         waiting_count, 1,
-        "first trailing star shown; remaining removed; output:\n{}",
-        out
+        "first trailing star shown; remaining removed; output:\n{out}"
     );
 }
 
@@ -192,9 +191,8 @@ mod live {
         assert!(total_rtts > 0, "should have at least one measured RTT");
 
         println!(
-            "MTR UDP 1.1.1.1: {} hops, {} RTTs, resolved_hostname={:?}",
+            "MTR UDP 1.1.1.1: {} hops, {total_rtts} RTTs, resolved_hostname={:?}",
             r.hops.len(),
-            total_rtts,
             r.resolved_hostname
         );
         for (i, hop) in r.hops.iter().enumerate() {

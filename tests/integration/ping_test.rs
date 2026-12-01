@@ -231,7 +231,10 @@ mod live {
             parsed.stats.rcv.unwrap_or(0) > 0,
             "Cloudflare:443 should answer TCP"
         );
-        assert!(!parsed.timings.is_empty());
+        assert_ne!(
+            parsed.timings,
+            [] as [globalping_probe::parsers::ping::PingTiming; 0]
+        );
         assert!(parsed.timings.iter().all(|timing| timing.ttl.is_none()));
     }
 
@@ -255,6 +258,9 @@ mod live {
         assert_eq!(parsed.status, PingStatus::Failed);
         assert_eq!(parsed.failure_source.as_deref(), Some("target"));
         assert_eq!(parsed.raw_output, "Private IP ranges are not allowed.");
-        assert!(parsed.timings.is_empty());
+        assert_eq!(
+            parsed.timings,
+            [] as [globalping_probe::parsers::ping::PingTiming; 0]
+        );
     }
 }

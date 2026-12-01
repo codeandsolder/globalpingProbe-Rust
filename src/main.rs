@@ -131,10 +131,7 @@ mod tests {
     async fn updater_exit_is_fatal() {
         let updater = tokio::spawn(async {});
         let result = run_probe_with_updater(std::future::pending(), Some(updater)).await;
-        let error = result
-            .err()
-            .map(|error| error.to_string())
-            .unwrap_or_default();
+        let error = result.err().map_or_default(|error| error.to_string());
         assert!(error.contains("behavior updater task exited unexpectedly"));
     }
 
@@ -142,10 +139,7 @@ mod tests {
     async fn updater_panic_is_fatal() {
         let updater = tokio::spawn(async { panic!("intentional updater panic") });
         let result = run_probe_with_updater(std::future::pending(), Some(updater)).await;
-        let error = result
-            .err()
-            .map(|error| error.to_string())
-            .unwrap_or_default();
+        let error = result.err().map_or_default(|error| error.to_string());
         assert!(error.contains("behavior updater task terminated unexpectedly"));
     }
 

@@ -449,7 +449,7 @@ rtt min/avg/max/mdev = 12.340/12.670/13.000/0.330 ms";
     fn returns_failed_on_empty_input() {
         let r = parse("");
         assert_eq!(r.status, PingStatus::Failed);
-        assert!(r.timings.is_empty());
+        assert_eq!(r.timings, [] as [PingTiming; 0]);
     }
 
     #[test]

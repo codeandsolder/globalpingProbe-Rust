@@ -802,8 +802,7 @@ x 3 1";
             .count();
         assert_eq!(
             waiting_count, 1,
-            "first trailing star shown; subsequent ones removed; output:\n{}",
-            out
+            "first trailing star shown; subsequent ones removed; output:\n{out}"
         );
     }
 
@@ -828,7 +827,7 @@ x 3 1";
     fn parses_multiple_cymru_asns() {
         assert_eq!(
             parse_cymru_asns("\"13335 209242 | 1.1.1.0/24 | AU | apnic | 2011-08-11\"\n"),
-            vec![13335, 209242]
+            vec![13335, 209_242]
         );
     }
 
@@ -940,12 +939,7 @@ x 3 1";
                     in_progress_updates: false,
                     timeout: 10,
                 };
-                assert!(
-                    validate(&opts).is_ok(),
-                    "expected ok for {} v{}",
-                    proto,
-                    ver
-                );
+                assert!(validate(&opts).is_ok(), "expected ok for {proto} v{ver}");
             }
         }
     }

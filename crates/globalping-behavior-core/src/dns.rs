@@ -629,7 +629,7 @@ mod tests {
         assert_eq!(result.status, DnsStatus::Failed);
         assert_eq!(result.failure_source.as_deref(), Some("target"));
         assert_eq!(result.raw_output, "Private IP ranges are not allowed.");
-        assert!(result.answers.is_empty());
+        assert_eq!(result.answers, [] as [DnsAnswer; 0]);
         assert_eq!(result.resolver.as_deref(), Some("8.8.8.8"));
     }
 

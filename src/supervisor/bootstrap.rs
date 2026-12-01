@@ -522,16 +522,18 @@ mod tests {
     async fn cancelling_transition_waiter_does_not_release_serialization_guard()
     -> anyhow::Result<()> {
         let lock = Arc::new(Mutex::new(()));
-        let update = Arc::clone(&lock).lock_owned().await;
         let (started_tx, started_rx) = oneshot::channel();
         let (release_tx, release_rx) = oneshot::channel();
         let (committed_tx, committed_rx) = oneshot::channel();
-        let waiter = tokio::spawn(complete_transition(update, move || {
-            let _ = started_tx.send(());
-            let _ = release_rx.blocking_recv();
-            let _ = committed_tx.send(());
-            Ok(())
-        }));
+        let waiter = tokio::spawn(complete_transition(
+            Arc::clone(&lock).lock_owned().await,
+            move || {
+                let _ = started_tx.send(());
+                let _ = release_rx.blocking_recv();
+                let _ = committed_tx.send(());
+                Ok(())
+            },
+        ));
         started_rx.await?;
         waiter.abort();
         assert!(waiter.await.is_err_and(|error| error.is_cancelled()));
