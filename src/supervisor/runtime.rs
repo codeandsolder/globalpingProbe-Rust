@@ -296,6 +296,19 @@ mod differential_tests {
         }
     }
 
+    #[derive(Clone, Copy)]
+    struct FixtureIdentity<'a> {
+        address: &'a str,
+        hostname: &'a str,
+    }
+
+    #[derive(Default)]
+    struct FixtureResolution {
+        failure: Option<wit_host::ResolutionFailureKind>,
+        public_message: Option<String>,
+        dns_duration_ms: Option<u64>,
+    }
+
     struct FixtureState {
         limits: StoreLimits,
         token_hi: u64,
@@ -323,8 +336,7 @@ mod differential_tests {
             events: Vec<wit_host::ExecutionEvent>,
             reverse: HashMap<String, String>,
             asn: HashMap<String, Vec<u32>>,
-            resolved_address: impl Into<String>,
-            resolved_hostname: impl Into<String>,
+            identity: FixtureIdentity<'_>,
             target_is_icann: bool,
         ) -> Self {
             Self {
@@ -335,8 +347,8 @@ mod differential_tests {
                 events: events.into(),
                 reverse,
                 asn,
-                resolved_address: resolved_address.into(),
-                resolved_hostname: resolved_hostname.into(),
+                resolved_address: identity.address.into(),
+                resolved_hostname: identity.hostname.into(),
                 target_is_icann,
                 dns_duration_ms: None,
                 resolution_failure: None,
@@ -393,7 +405,7 @@ mod differential_tests {
                 ))
             } else {
                 self.started = true;
-                if let Some(reason) = self.resolution_failure.clone() {
+                if let Some(reason) = self.resolution_failure {
                     Ok(wit_host::ExecutionStartResult::ResolutionFailed(
                         wit_host::ResolutionFailure {
                             kind: reason,
@@ -574,11 +586,11 @@ mod differential_tests {
             events,
             reverse,
             asn,
-            resolved_address,
-            resolved_hostname,
-            None,
-            None,
-            None,
+            FixtureIdentity {
+                address: resolved_address,
+                hostname: resolved_hostname,
+            },
+            FixtureResolution::default(),
         )
         .await
     }
@@ -589,11 +601,8 @@ mod differential_tests {
         events: Vec<wit_host::ExecutionEvent>,
         reverse: HashMap<String, String>,
         asn: HashMap<String, Vec<u32>>,
-        resolved_address: &str,
-        resolved_hostname: &str,
-        resolution_failure: Option<wit_host::ResolutionFailureKind>,
-        resolution_public_message: Option<String>,
-        dns_duration_ms: Option<u64>,
+        identity: FixtureIdentity<'_>,
+        resolution: FixtureResolution,
     ) -> FixtureResult {
         let runtime = BehaviorRuntime::new()
             .unwrap_or_else(|error| panic!("runtime construction failed: {error}"));
@@ -623,14 +632,13 @@ mod differential_tests {
             events,
             reverse,
             asn,
-            resolved_address,
-            resolved_hostname,
+            identity,
             target_is_icann,
         );
-        if let Some(reason) = resolution_failure {
-            state = state.with_resolution_failure(reason, resolution_public_message);
+        if let Some(reason) = resolution.failure {
+            state = state.with_resolution_failure(reason, resolution.public_message);
         }
-        state = state.with_dns_duration(dns_duration_ms);
+        state = state.with_dns_duration(resolution.dns_duration_ms);
         let mut store = Store::new(runtime.engine(), state);
         store.limiter(|state| &mut state.limits);
         store
@@ -686,11 +694,14 @@ mod differential_tests {
             Vec::new(),
             HashMap::new(),
             HashMap::new(),
-            "unused",
-            "unused",
-            Some(reason),
-            None,
-            None,
+            FixtureIdentity {
+                address: "unused",
+                hostname: "unused",
+            },
+            FixtureResolution {
+                failure: Some(reason),
+                ..FixtureResolution::default()
+            },
         )
         .await
     }
@@ -707,11 +718,14 @@ mod differential_tests {
             events,
             HashMap::new(),
             HashMap::new(),
-            resolved_address,
-            resolved_address,
-            None,
-            None,
-            dns_duration_ms,
+            FixtureIdentity {
+                address: resolved_address,
+                hostname: resolved_address,
+            },
+            FixtureResolution {
+                dns_duration_ms,
+                ..FixtureResolution::default()
+            },
         )
         .await
     }
@@ -727,11 +741,15 @@ mod differential_tests {
             Vec::new(),
             HashMap::new(),
             HashMap::new(),
-            "unused",
-            "unused",
-            Some(reason),
-            Some(public_message),
-            None,
+            FixtureIdentity {
+                address: "unused",
+                hostname: "unused",
+            },
+            FixtureResolution {
+                failure: Some(reason),
+                public_message: Some(public_message),
+                ..FixtureResolution::default()
+            },
         )
         .await
     }
@@ -892,7 +910,7 @@ mod differential_tests {
         ))
         .unwrap_or_else(|error| panic!("HTTP failure serialization failed: {error}"));
         assert_eq!(actual.final_json, expected);
-        assert!(actual.progress.is_empty());
+        assert_eq!(actual.progress, [] as [(Value, wit_host::ProgressMode); 0]);
     }
 
     #[tokio::test]
@@ -933,7 +951,7 @@ mod differential_tests {
         let expected = serde_json::to_value(crate::command::ping::resolution_failure(&error))
             .unwrap_or_else(|error| panic!("native ping failure serialization failed: {error}"));
         assert_eq!(actual.final_json, expected);
-        assert!(actual.progress.is_empty());
+        assert_eq!(actual.progress, [] as [(Value, wit_host::ProgressMode); 0]);
     }
 
     #[tokio::test]
@@ -993,9 +1011,9 @@ mod differential_tests {
         let expected = serde_json::to_value(crate::command::mtr::resolution_failure(&error))
             .unwrap_or_else(|error| panic!("native MTR failure serialization failed: {error}"));
         assert_eq!(actual.final_json, expected);
-        assert!(actual.progress.is_empty());
-        assert!(actual.reverse_requests.is_empty());
-        assert!(actual.asn_requests.is_empty());
+        assert_eq!(actual.progress, [] as [(Value, wit_host::ProgressMode); 0]);
+        assert_eq!(actual.reverse_requests, [] as [String; 0]);
+        assert_eq!(actual.asn_requests, [] as [String; 0]);
     }
 
     #[tokio::test]
@@ -1123,7 +1141,7 @@ mod differential_tests {
         .unwrap_or_else(|error| panic!("native timeout MTR serialization failed: {error}"));
         assert_eq!(actual.final_json, expected);
         assert_eq!(actual.final_json["failureSource"], "target");
-        assert!(actual.progress.is_empty());
+        assert_eq!(actual.progress, [] as [(Value, wit_host::ProgressMode); 0]);
     }
 
     #[tokio::test]
@@ -1211,7 +1229,7 @@ router.home. 60 IN A 192.168.1.1\n\
         ))
         .unwrap_or_else(|error| panic!("native private DNS serialization failed: {error}"));
         assert_eq!(actual.final_json, expected);
-        assert!(actual.progress.is_empty());
+        assert_eq!(actual.progress, [] as [(Value, wit_host::ProgressMode); 0]);
     }
 
     #[tokio::test]
@@ -1419,7 +1437,7 @@ no answer yet for icmp_seq=1\n\
             serde_json::to_value(shape_ping_output(RAW, "1.1.1.1", "one.one.one.one", true))
                 .unwrap_or_else(|error| panic!("native ping serialization failed: {error}"));
         assert_eq!(actual.final_json, expected);
-        assert!(actual.progress.is_empty());
+        assert_eq!(actual.progress, [] as [(Value, wit_host::ProgressMode); 0]);
     }
 
     async fn run_real_host_behavior(measurement: Value) -> BehaviorExecutionResult {
@@ -1598,11 +1616,10 @@ no answer yet for icmp_seq=1\n\
     async fn live_behavior_oracle_cost_profile() {
         let runtime = BehaviorRuntime::new()
             .unwrap_or_else(|error| panic!("runtime construction failed: {error}"));
-        let path = std::env::var_os(COMPONENT_ENV)
-            .map(PathBuf::from)
-            .unwrap_or_else(|| {
-                panic!("{COMPONENT_ENV} must point to the exact normal release component")
-            });
+        let path = std::env::var_os(COMPONENT_ENV).map_or_else(
+            || panic!("{COMPONENT_ENV} must point to the exact normal release component"),
+            PathBuf::from,
+        );
         let bytes = std::fs::read(&path)
             .unwrap_or_else(|error| panic!("failed to read {}: {error}", path.display()));
         let component = Component::from_binary(runtime.engine(), &bytes)
@@ -1656,9 +1673,9 @@ no answer yet for icmp_seq=1\n\
                         "oracleReadyAtAuthority": oracle_ready_at_authority,
                         "oracleResidualMs": oracle_residual_ms,
                         "oracleCpuTicks": oracle_cpu_ticks,
-                        "oraclePhaseMs": oracle_work.phase_ns as f64 / 1_000_000.0,
-                        "oracleEnrichmentMs": oracle_work.enrichment_ns as f64 / 1_000_000.0,
-                        "oracleShapeUs": oracle_work.shape_ns as f64 / 1_000.0,
+                        "oraclePhaseMs": std::time::Duration::from_nanos(oracle_work.phase_ns).as_secs_f64() * 1_000.0,
+                        "oracleEnrichmentMs": std::time::Duration::from_nanos(oracle_work.enrichment_ns).as_secs_f64() * 1_000.0,
+                        "oracleShapeUs": std::time::Duration::from_nanos(oracle_work.shape_ns).as_secs_f64() * 1_000_000.0,
                         "oracleNetworkLookups": oracle_work.oracle_network_lookups,
                         "progressEvents": execution.progress.len(),
                         "streamedProgress": execution.progress_during_native_execution,
@@ -1737,7 +1754,10 @@ no answer yet for icmp_seq=1\n\
             assert_eq!(component["rawOutput"], "Private IP ranges are not allowed.");
             assert!(component["resolvedAddress"].is_null());
             assert!(component["resolvedHostname"].is_null());
-            assert!(execution.progress.is_empty());
+            assert_eq!(
+                execution.progress,
+                [] as [(Value, crate::util::progress_buffer::BufferMode); 0]
+            );
             assert!(!execution.progress_during_native_execution);
         }
     }
@@ -1764,7 +1784,10 @@ no answer yet for icmp_seq=1\n\
         let oracle = execution.resolve_oracle().await;
         assert!(oracle.error.is_none(), "oracle failed: {:?}", oracle.error);
         assert_eq!(component, &oracle.value);
-        assert!(!execution.progress.is_empty());
+        assert_ne!(
+            execution.progress,
+            [] as [(Value, crate::util::progress_buffer::BufferMode); 0]
+        );
         assert!(
             execution.progress_during_native_execution,
             "progress was emitted only after the native execution had already completed"
@@ -1974,8 +1997,8 @@ no answer yet for icmp_seq=1\n\
         ))
         .unwrap_or_else(|error| panic!("native traceroute serialization failed: {error}"));
         assert_eq!(actual.final_json, expected);
-        assert!(actual.progress.is_empty());
-        assert!(actual.reverse_requests.is_empty());
+        assert_eq!(actual.progress, [] as [(Value, wit_host::ProgressMode); 0]);
+        assert_eq!(actual.reverse_requests, [] as [String; 0]);
     }
 
     #[tokio::test]

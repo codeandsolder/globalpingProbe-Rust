@@ -143,7 +143,7 @@ mod tests {
     #[test]
     fn limit_raw_output_truncates_oversized_field() {
         let big = "x".repeat(MAX_RAW_OUTPUT_BYTES * 2);
-        let mut v = json!({ "rawOutput": big.clone(), "status": "finished" });
+        let mut v = json!({ "rawOutput": big, "status": "finished" });
         limit_raw_output(&mut v);
         let raw = v["rawOutput"].as_str().unwrap();
         assert!(raw.contains("[...truncated]"), "marker must be present");
@@ -154,7 +154,7 @@ mod tests {
             "prefix must be within limit"
         );
         assert!(
-            raw.len() < big.len(),
+            raw.len() < MAX_RAW_OUTPUT_BYTES * 2,
             "overall output must be shorter than the 2× input"
         );
     }

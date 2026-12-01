@@ -289,7 +289,6 @@ MemAvailable:   12000000 kB\n";
         let cgroup = "5:memory:/docker/abc\n";
         let result =
             cgroup_constrained_memory(cgroup, |path| match path.to_string_lossy().as_ref() {
-                "/sys/fs/cgroup/memory/docker/abc/memory.soft_limit_in_bytes" => 0,
                 "/sys/fs/cgroup/memory/docker/abc/memory.limit_in_bytes" => 1_073_741_824,
                 "/sys/fs/cgroup/memory/memory.soft_limit_in_bytes" => 402_653_184,
                 "/sys/fs/cgroup/memory/memory.limit_in_bytes" => 536_870_912,

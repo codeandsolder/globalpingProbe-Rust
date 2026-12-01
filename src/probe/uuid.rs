@@ -71,7 +71,7 @@ mod tests {
         let p = "/tmp/gp_uuid_nonexistent_test_file_xyz.txt";
         let _ = fs::remove_file(p); // ensure it doesn't exist
         let u = ProbeUuid::load_or_create(p);
-        assert!(!u.id.is_empty());
+        assert_ne!(u.id, "");
         assert_eq!(u.id.len(), 36); // UUID v4 canonical form
         let _ = fs::remove_file(p);
     }
