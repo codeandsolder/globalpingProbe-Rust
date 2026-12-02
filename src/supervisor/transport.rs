@@ -441,7 +441,7 @@ mod tests {
 
     use axum::{Router, routing::get};
     use btls::{
-        pkey::PKey,
+        pkey::{KeyAlgorithm, PKey},
         ssl::{Ssl, SslAcceptor, SslMethod},
         x509::X509,
     };
@@ -592,9 +592,10 @@ mod tests {
             "../../tests/fixtures/behavior-update-localhost-cert.der"
         ))
         .unwrap_or_else(|error| panic!("test certificate: {error}"));
-        let key = PKey::private_key_from_pkcs8(include_bytes!(
-            "../../tests/fixtures/behavior-update-localhost-key.der"
-        ))
+        let key = PKey::private_key_from_pkcs8(
+            include_bytes!("../../tests/fixtures/behavior-update-localhost-key.der"),
+            &[KeyAlgorithm::Rsa],
+        )
         .unwrap_or_else(|error| panic!("test private key: {error}"));
         let mut tls = SslAcceptor::mozilla_intermediate_v5(SslMethod::tls())
             .unwrap_or_else(|error| panic!("test TLS configuration: {error}"));
