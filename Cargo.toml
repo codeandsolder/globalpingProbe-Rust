@@ -85,7 +85,7 @@ serde_json  = "1"
 uuid        = { version = "1", features = ["v4"], optional = true }
 jiff        = { version = "1", default-features = false, features = ["std"], optional = true }
 futures-util  = { version = "0.3", features = ["sink"], optional = true }
-wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "af8fb8f0579b153449870446e60ffb20c509120d", features = ["json", "stream", "ws", "native-roots"], optional = true }
+wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "cc33cee69212e1f7034b2b1b4753e905204941c6", features = ["json", "stream", "ws", "native-roots"], optional = true }
 axum = { version = "0.8.9", optional = true }
 rand = { version = "0.10", optional = true }
 if-addrs = { version = "0.15.0", optional = true }
