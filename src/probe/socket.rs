@@ -12,9 +12,9 @@ use tokio::{
     time::{Instant, sleep_until, timeout},
 };
 use url::Url;
-use wreq::{
-    Client, Version,
-    redirect::Policy,
+use wreq::{Client, Version, redirect::Policy};
+use wreq_util::{
+    WebSocketExt as _,
     ws::{WebSocket, message::Message},
 };
 
