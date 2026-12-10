@@ -102,8 +102,8 @@ globalping-behavior-core = { path = "crates/globalping-behavior-core" }
 
 [dev-dependencies]
 tempfile       = "3"
-btls = { git = "https://github.com/codeandsolder/btls-fast.git", rev = "61d6a91f6e8031568a7e44f1bf51ae71456ee9d3" }
-tokio-btls = { git = "https://github.com/codeandsolder/btls-fast.git", rev = "61d6a91f6e8031568a7e44f1bf51ae71456ee9d3" }
+btls = { git = "https://github.com/codeandsolder/btls-fast.git", rev = "139c5cbcc89d70f5821171c55859ecbb3b745894" }
+tokio-btls = { git = "https://github.com/codeandsolder/btls-fast.git", rev = "139c5cbcc89d70f5821171c55859ecbb3b745894" }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 
 [profile.dev]
