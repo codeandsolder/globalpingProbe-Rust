@@ -16,14 +16,14 @@ concurrency:
 jobs:
   strict-rust:
     name: Strict Rust
-    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@00e32f853ee9600da6ac77477ccf4117b57ddced # main
+    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@bf394b910daa5e9492dd1c0e7d692983c912cda5 # main
     with:
       cargo-args: --locked --workspace --exclude globalping-behavior --all-targets
       allow-test-panics: true
 
   rust:
     name: Native nightly + WASIp2
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@59e778c301c5cabb7fe1e4b41abaf72cf7495900 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@814b6d6788fa8aa979c413787d3c178ddd34c64f # main
     with:
       rust-targets: wasm32-wasip2
       rustflags: ""
