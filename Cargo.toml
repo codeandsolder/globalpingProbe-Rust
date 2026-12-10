@@ -90,7 +90,7 @@ wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "88a08085b
 wreq-util = { git = "https://github.com/codeandsolder/wreq-util-exp.git", rev = "14e13ccc8e4f90e89c64c97cd769c207ef412a57", default-features = false, features = ["ws", "tokio-rt"], optional = true }
 axum = { version = "0.8.9", optional = true }
 rand = { version = "0.10", optional = true }
-if-addrs = { version = "0.15.0", optional = true }
+if-addrs = { version = "0.16.0", optional = true }
 url = { version = "2.5.8", optional = true }
 psl = { version = "2", optional = true }
 ed25519-dalek = { version = "3", optional = true }
