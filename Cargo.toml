@@ -86,8 +86,8 @@ serde_json  = "1"
 uuid        = { version = "1", features = ["v4"], optional = true }
 jiff        = { version = "1", default-features = false, features = ["std"], optional = true }
 futures-util  = { version = "0.3", features = ["sink"], optional = true }
-wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "7819f86be9e005882a7469fac21414fddda2efc1", features = ["json", "stream", "native-roots"], optional = true }
-wreq-util = { git = "https://github.com/codeandsolder/wreq-util-exp.git", rev = "c5e576c68b5e51fafc7f83c44829f30088a22897", default-features = false, features = ["ws", "tokio-rt"], optional = true }
+wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", branch = "main", features = ["json", "stream", "native-roots"], optional = true }
+wreq-util = { git = "https://github.com/codeandsolder/wreq-util-exp.git", branch = "main", default-features = false, features = ["ws", "tokio-rt"], optional = true }
 axum = { version = "0.8.9", optional = true }
 rand = { version = "0.10", optional = true }
 if-addrs = { version = "0.16.0", optional = true }
@@ -102,8 +102,8 @@ globalping-behavior-core = { path = "crates/globalping-behavior-core" }
 
 [dev-dependencies]
 tempfile       = "3"
-btls = { git = "https://github.com/codeandsolder/btls-fast.git", rev = "a7cb6e41dffac109793446db070bac124c391956" }
-tokio-btls = { git = "https://github.com/codeandsolder/btls-fast.git", rev = "a7cb6e41dffac109793446db070bac124c391956" }
+btls = { git = "https://github.com/codeandsolder/btls-fast.git", branch = "main" }
+tokio-btls = { git = "https://github.com/codeandsolder/btls-fast.git", branch = "main" }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 
 [profile.dev]
