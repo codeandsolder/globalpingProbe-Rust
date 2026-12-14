@@ -23,7 +23,7 @@ jobs:
 
   rust:
     name: Native nightly + WASIp2
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@4dd30f26ac91d538647933e388e1ac76d44b06be # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@366daa3cd9126c4c532ad4e43ac52eb538a96b69 # ci-release
     with:
       rust-targets: wasm32-wasip2
       rustflags: ""
